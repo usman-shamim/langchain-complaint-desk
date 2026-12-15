@@ -128,3 +128,34 @@ def open_ticket(category: str, summary: str, runtime: ToolRuntime) -> str:
         eta_text = eta.isoformat() if eta else "not given yet"
         return f"Opened ticket {ticket_id} linked to outage {outage_id}, ETA {eta_text}."
     return f"Opened ticket {ticket_id}."
+
+
+@tool
+def issue_credit(ticket_id: int, amount: int, runtime: ToolRuntime) -> str:
+    """Issue a bill credit in PKR on one of the customer's own tickets, at most one month's fee."""
+    customer_id = current_customer(runtime)
+    if customer_id is None:
+        return "I can't issue a credit without a signed-in customer."
+    if amount <= 0:
+        return "The credit amount must be positive."
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            select t.id, c.monthly_fee
+            from tickets t
+            join customers c on c.id = t.customer_id
+            where t.id = %s and t.customer_id = %s
+            """,
+            (ticket_id, customer_id),
+        )
+        row = cur.fetchone()
+        if row is None:
+            return "I can't find that ticket on your account."
+        _, monthly_fee = row
+        if amount > monthly_fee:
+            return f"Amount PKR {amount} is above the monthly fee cap of PKR {monthly_fee}."
+        cur.execute(
+            "insert into credits (ticket_id, customer_id, amount, approved_by) values (%s, %s, %s, %s)",
+            (ticket_id, customer_id, amount, "staff"),
+        )
+    return f"Credit of PKR {amount} added to ticket {ticket_id}."
