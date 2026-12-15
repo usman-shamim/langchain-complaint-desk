@@ -11,3 +11,6 @@ wheels/
 
 # Secrets
 .env
+
+# LangGraph dev server state
+.langgraph_api/

@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "desk": "langchain_complaint_desk.graph:graph"
+  },
+  "env": ".env"
+}
