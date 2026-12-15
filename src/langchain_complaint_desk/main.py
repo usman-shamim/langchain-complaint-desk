@@ -5,12 +5,13 @@ from .prompts import desk_prompt
 from .tools import DeskReply, check_outage, get_ticket_status, open_ticket
 
 
-def build_agent():
+def build_agent(checkpointer=None):
     return create_agent(
         get_model(),
         tools=[check_outage, get_ticket_status, open_ticket],
         middleware=[desk_prompt],
         response_format=DeskReply,
+        checkpointer=checkpointer,
     )
 
 
