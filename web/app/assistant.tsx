@@ -19,8 +19,15 @@ type DeskState = {
   phone?: string;
 };
 
+function resolveApiUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL ?? "/api";
+  if (/^https?:\/\//.test(configured)) return configured;
+  if (typeof window === "undefined") return configured;
+  return new URL(configured, window.location.origin).toString();
+}
+
 export function Assistant({ phone }: { phone: string }) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "/api";
+  const apiUrl = resolveApiUrl();
   const stream = useStream<DeskState>({ apiUrl, assistantId: "desk" });
 
   const messages = useMemo(() => toThreadMessages(stream.messages), [stream.messages]);
