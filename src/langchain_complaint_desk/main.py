@@ -2,7 +2,12 @@ from langchain.agents import create_agent
 from langchain.agents.middleware import HumanInTheLoopMiddleware
 
 from .context import DeskContext
-from .guardrails import pii_middleware, refuse_off_topic
+from .guardrails import (
+    handle_tool_errors,
+    model_call_limit,
+    pii_middleware,
+    refuse_off_topic,
+)
 from .model import get_model
 from .prompts import desk_prompt
 from .tools import DeskReply, check_outage, get_ticket_status, issue_credit, open_ticket
@@ -17,6 +22,8 @@ def build_agent(checkpointer=None):
             refuse_off_topic,
             *pii_middleware(),
             HumanInTheLoopMiddleware(interrupt_on={"issue_credit": True}),
+            handle_tool_errors,
+            model_call_limit(),
         ],
         response_format=DeskReply,
         context_schema=DeskContext,

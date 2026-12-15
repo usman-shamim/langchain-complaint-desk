@@ -1,7 +1,14 @@
-from langchain.agents.middleware import PIIMiddleware, before_agent
-from langchain_core.messages import AIMessage
+import psycopg
+from langchain.agents.middleware import (
+    ModelCallLimitMiddleware,
+    PIIMiddleware,
+    before_agent,
+    wrap_tool_call,
+)
+from langchain_core.messages import AIMessage, ToolMessage
 
 REFUSAL = "I can only help with your Sukoon Fiber internet service."
+TOOL_ERROR_REPLY = "Our system is busy, please try again in a minute."
 
 OFF_TOPIC_WORDS = (
     "cricket",
@@ -61,3 +68,21 @@ def pii_middleware():
         PIIMiddleware("email", strategy="redact"),
         PIIMiddleware("cnic", detector=r"\d{5}-\d{7}-\d", strategy="redact"),
     ]
+
+
+@wrap_tool_call
+def handle_tool_errors(request, handler):
+    try:
+        return handler(request)
+    except psycopg.Error:
+        tool_call = request.tool_call
+        return ToolMessage(
+            content=TOOL_ERROR_REPLY,
+            tool_call_id=tool_call["id"],
+            name=tool_call["name"],
+        )
+
+
+def model_call_limit():
+    # One desk turn needs model -> tool -> model, plus one retry; this stops runaway loops.
+    return ModelCallLimitMiddleware(run_limit=3, exit_behavior="end")
