@@ -16,7 +16,16 @@ cp .env.example .env.local   # fill Neon Auth values (see below)
 ```
 
 Required in `.env`: `DATABASE_URL` (Neon direct connection string), `GROQ_API_KEY`, `MODEL` (`groq:openai/gpt-oss-120b`).
-Optional: `LANGSMITH_API_KEY`, `LANGSMITH_TRACING=true`.
+
+LangSmith tracing in `.env` (agent addressing — do not also set `LANGSMITH_PROJECT`/`LANGCHAIN_PROJECT`, which conflict):
+```sh
+LANGSMITH_TRACING=true
+LANGSMITH_ENDPOINT=https://api.smith.langchain.com
+LANGSMITH_API_KEY=<your LangSmith API key>
+LANGSMITH_AGENT_ID=complaint-agent
+LANGSMITH_AGENT_ENVIRONMENT=local
+```
+Create the `complaint-agent` agent once in LangSmith (Connect → Connect an existing agent, Agent ID `complaint-agent`) before traces can land; restart `langgraph dev` after editing `.env`.
 
 Required in `web/.env.local`:
 - `LANGSMITH_API_KEY` (server-side) — or leave absent locally
