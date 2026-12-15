@@ -2,7 +2,7 @@ import argparse
 
 from .context import DeskContext
 from .db import connect
-from .main import build_agent
+from .graph import build_graph
 from .memory import postgres_saver
 
 
@@ -27,14 +27,12 @@ def main() -> None:
     thread_id = args.thread or f"customer-{customer_id}-chat"
     config = {"configurable": {"thread_id": thread_id}}
     with postgres_saver() as saver:
-        agent = build_agent(checkpointer=saver)
-        result = agent.invoke(
-            {"messages": [{"role": "user", "content": args.message}]},
+        result = build_graph(checkpointer=saver).invoke(
+            {"messages": [{"role": "user", "content": args.message}], "phone": args.phone},
             config,
             context=DeskContext(customer_id=customer_id),
         )
-    reply = result.get("structured_response") or result["messages"][-1].text
-    print(reply)
+    print(result["messages"][-1].text)
 
 
 if __name__ == "__main__":

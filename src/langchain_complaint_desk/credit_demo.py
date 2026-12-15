@@ -5,7 +5,7 @@ from langgraph.types import Command
 from .ask import customer_id_for_phone
 from .context import DeskContext
 from .db import connect
-from .main import build_agent
+from .graph import build_graph
 from .memory import postgres_saver
 
 
@@ -33,9 +33,9 @@ def main() -> None:
     config = {"configurable": {"thread_id": thread_id}}
     before = credit_count()
     with postgres_saver() as saver:
-        agent = build_agent(checkpointer=saver)
-        result = agent.invoke(
-            {"messages": [{"role": "user", "content": args.message}]},
+        graph = build_graph(checkpointer=saver)
+        result = graph.invoke(
+            {"messages": [{"role": "user", "content": args.message}], "phone": args.phone},
             config,
             context=DeskContext(customer_id=customer_id),
         )
@@ -44,13 +44,12 @@ def main() -> None:
                 print("STAFF REVIEW:", interrupt.value)
             answer = input("Approve (a) or reject (r)? ").strip().lower()
             decision = "approve" if answer == "a" else "reject"
-            result = agent.invoke(
+            result = graph.invoke(
                 Command(resume={"decisions": [{"type": decision}]}),
                 config,
                 context=DeskContext(customer_id=customer_id),
             )
-    reply = result.get("structured_response") or result["messages"][-1].text
-    print(reply)
+    print(result["messages"][-1].text)
     print(f"credits: {before} -> {credit_count()}")
 
 

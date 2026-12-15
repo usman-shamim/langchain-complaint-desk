@@ -69,4 +69,8 @@ def build_prompt(customer_id: int | None) -> str:
 
 @dynamic_prompt
 def desk_prompt(request) -> str:
-    return build_prompt(current_customer(request.runtime))
+    state = request.state if isinstance(request.state, dict) else {}
+    customer_id = state.get("customer_id")
+    if customer_id is None:
+        customer_id = current_customer(request.runtime)
+    return build_prompt(customer_id)
