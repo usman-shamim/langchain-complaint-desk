@@ -1,9 +1,9 @@
 import psycopg
 from langchain.agents.middleware import (
+    AgentMiddleware,
     ModelCallLimitMiddleware,
     PIIMiddleware,
     before_agent,
-    wrap_tool_call,
 )
 from langchain_core.messages import AIMessage, ToolMessage
 
@@ -71,17 +71,30 @@ def pii_middleware():
     ]
 
 
-@wrap_tool_call
-def handle_tool_errors(request, handler):
-    try:
-        return handler(request)
-    except psycopg.Error:
-        tool_call = request.tool_call
-        return ToolMessage(
-            content=TOOL_ERROR_REPLY,
-            tool_call_id=tool_call["id"],
-            name=tool_call["name"],
-        )
+def _calm_tool_message(request) -> ToolMessage:
+    tool_call = request.tool_call
+    return ToolMessage(
+        content=TOOL_ERROR_REPLY,
+        tool_call_id=tool_call["id"],
+        name=tool_call["name"],
+    )
+
+
+class ToolErrorMiddleware(AgentMiddleware):
+    def wrap_tool_call(self, request, handler):
+        try:
+            return handler(request)
+        except psycopg.Error:
+            return _calm_tool_message(request)
+
+    async def awrap_tool_call(self, request, handler):
+        try:
+            return await handler(request)
+        except psycopg.Error:
+            return _calm_tool_message(request)
+
+
+handle_tool_errors = ToolErrorMiddleware()
 
 
 class DeskCallLimit(ModelCallLimitMiddleware):

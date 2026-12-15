@@ -11,7 +11,6 @@ import { useStream } from "@langchain/react";
 import { HumanMessage, type BaseMessage } from "@langchain/core/messages";
 
 import { Thread } from "@/components/assistant-ui/elements/thread.aui";
-import { CreditApproval } from "@/components/credit-approval";
 import { toThreadMessages } from "@/lib/to-thread-messages";
 
 type DeskState = {
@@ -63,10 +62,9 @@ export function Assistant({ phone }: { phone: string }) {
           </p>
         ) : null}
         {stream.interrupt ? (
-          <CreditApproval
-            value={stream.interrupt.value}
-            onAnswer={(decision) => stream.respond({ decisions: [{ type: decision }] })}
-          />
+          <p className="mx-auto mt-4 w-full max-w-2xl rounded-md border border-amber-400/60 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+            This request needs staff approval. Waiting for a staff member to review it.
+          </p>
         ) : null}
         <div className="min-h-0 flex-1">
           <Thread />

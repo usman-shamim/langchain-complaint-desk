@@ -154,8 +154,12 @@ def issue_credit(ticket_id: int, amount: int, runtime: ToolRuntime) -> str:
         _, monthly_fee = row
         if amount > monthly_fee:
             return f"Amount PKR {amount} is above the monthly fee cap of PKR {monthly_fee}."
+        configurable = {}
+        if isinstance(runtime.config, dict):
+            configurable = runtime.config.get("configurable") or {}
+        approved_by = configurable.get("approved_by") or "staff"
         cur.execute(
             "insert into credits (ticket_id, customer_id, amount, approved_by) values (%s, %s, %s, %s)",
-            (ticket_id, customer_id, amount, "staff"),
+            (ticket_id, customer_id, amount, approved_by),
         )
     return f"Credit of PKR {amount} added to ticket {ticket_id}."

@@ -1,8 +1,8 @@
 # langchain-complaint-desk
 
-Sukoon Fiber complaint desk: a LangChain 1.6 + LangGraph 1.3 agent over Neon Postgres, with an assistant-ui chat frontend (Next.js, deployable to Vercel).
+Sukoon Fiber complaint desk: a LangChain 1.6 + LangGraph 1.3 agent over Neon Postgres, with an assistant-ui chat frontend (Next.js, deployable to Vercel) and Neon Auth staff-only credit approval.
 
-Chat in, open or reuse exactly one ticket per fault, answer status straight from the database, and never issue a credit without staff approval.
+Chat in, open or reuse exactly one ticket per fault, answer status straight from the database, and never issue a credit without an authenticated staff member approving it.
 
 ## Setup
 
@@ -12,11 +12,18 @@ cp .env.example .env   # fill GROQ_API_KEY, DATABASE_URL, MODEL
 
 cd web
 pnpm install
-cp .env.example .env.local
+cp .env.example .env.local   # fill Neon Auth values (see below)
 ```
 
 Required in `.env`: `DATABASE_URL` (Neon direct connection string), `GROQ_API_KEY`, `MODEL` (`groq:openai/gpt-oss-120b`).
 Optional: `LANGSMITH_API_KEY`, `LANGSMITH_TRACING=true`.
+
+Required in `web/.env.local`:
+- `LANGSMITH_API_KEY` (server-side) — or leave absent locally
+- `NEON_AUTH_BASE_URL` — from `neon neon-auth status --branch production --project-id <id>`
+- `NEON_AUTH_COOKIE_SECRET` — at least 32 chars, e.g. `openssl rand -base64 32`
+- `LANGGRAPH_API_URL=http://127.0.0.1:2024`
+- `NEXT_PUBLIC_API_URL=/api`
 
 ## Run the backend
 
@@ -31,14 +38,24 @@ cd web
 pnpm dev                              # http://localhost:3000
 ```
 
-Enter a registered phone at the gate, e.g.:
+Enter a registered phone at the gate:
 
 | Phone | Customer | Demo path |
 |---|---|---|
 | `0300-0000102` | Ayesha Siddiqui, Gulshan-e-Iqbal (active outage) | fault → new ticket linked to outage, ETA |
-| `0300-0000107` | Hamza Qureshi, G-11 (ticket 1003) | status, and credit request → Approve/Reject card |
+| `0300-0000107` | Hamza Qureshi, G-11 (ticket 1003) | status; credit request → waiting for staff approval |
 
-`web/app/api/[..._path]/route.ts` proxies `/api/*` to `LANGGRAPH_API_URL` and injects `LANGSMITH_API_KEY` server-side. The browser never sees API keys.
+## Staff approval (RBAC with Neon Auth)
+
+Credit requests pause the graph (`HumanInTheLoopMiddleware`). Customers see only a waiting banner; they cannot approve from the browser.
+
+1. Create a staff account (Neon Console → Auth → Users, or `sign-up/email`) and promote it:
+   ```sh
+   neon neon-auth user set-role <user-id> --roles admin --branch production --project-id <project-id>
+   ```
+2. Open `/staff/login`, sign in, and approve/reject pending credits at `/staff`.
+3. The server action resumes the graph with `runs.wait(..., { command: { resume: ... }, config: { configurable: { approved_by: <staff email> } } })`; `credits.approved_by` records the staff email.
+4. The Next proxy (`web/app/api/[..._path]/route.ts`) returns `403 Staff approval required` for any customer request carrying a LangGraph `command`/resume. The graph server itself is still local/dev-auth; put your graph host behind auth for production.
 
 ## CLI checks
 
@@ -59,11 +76,18 @@ The Python graph cannot run on Vercel; Vercel hosts the Next.js app only.
    - `NEXT_PUBLIC_API_URL=/api`
    - `LANGGRAPH_API_URL=<your deployed graph URL>`
    - `LANGSMITH_API_KEY=<server-side key>`
-3. The `/api/*` proxy is unauthenticated for this demo — add auth before exposing it publicly.
+   - `NEON_AUTH_BASE_URL=<production-branch auth URL>`
+   - `NEON_AUTH_COOKIE_SECRET=<32+ char secret>`
+3. Trust the Vercel domain in Neon Auth:
+   ```sh
+   neon neon-auth domain add https://<your-app>.vercel.app --branch production --project-id <project-id>
+   ```
+4. The `/api/*` customer proxy is intentionally unauthenticated for this demo (phone identity, no customer login). Add per-IP rate limiting and request auth before public exposure; staff routes are protected by Neon Auth + `admin` role.
 
 ## Deviations from the guide
 
-- Model provider is Groq (`MODEL=groq:openai/gpt-oss-120b`) instead of the guide's OpenAI model. No model name lives in code.
-- Step 3 (Neon `dev` branch) was skipped; work ran on the production branch directly, so branch isolation was not demonstrated.
-- Frontend is assistant-ui + Next.js (Vercel-ready), not Chainlit. Identity comes from the phone gate, sent in the run input; the `identify` node looks it up in plain Python and writes `customer_id` to state. Tools read ownership via `current_customer(runtime)` (state first, then runtime context) — never from a tool argument.
+- Model provider is Groq (`MODEL=groq:openai/gpt-oss-120b`) instead of the guide's OpenAI model. No model name lives in code; `gpt-oss` models get `reasoning_format="parsed"`.
+- Frontend is assistant-ui + Next.js (Vercel-ready), not Chainlit. Identity comes from the phone gate (or chat prompt in Studio); sent in run input; the `identify` node looks it up in plain Python and writes `customer_id` to state. Tools read ownership via `current_customer(runtime)` (state first, then runtime context) — never from a tool argument.
+- Credit approval uses Neon Auth RBAC (`admin` role) with a staff console, beyond the guide's terminal-only requirement.
 - `langgraph dev` uses its own in-memory thread store; the Neon `checkpoint*` tables are used by the CLI scripts (`PostgresSaver`).
+- Tests were run against a separate Neon `dev` branch (TC-01…TC-15); production seed data remains intact.
