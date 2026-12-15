@@ -1,5 +1,6 @@
 import operator
 import os
+import re
 import time
 from typing import Annotated, Literal, NotRequired
 
@@ -25,6 +26,8 @@ from .prompts import desk_prompt
 from .tools import check_outage, get_ticket_status, issue_credit, open_ticket
 
 UNKNOWN_CUSTOMER = "I can't find that phone number on your account."
+ASK_PHONE = "Please share your registered phone number so I can look up your account."
+PHONE_RE = re.compile(r"^[0-9()+][0-9\-\s()+]{5,}$")
 
 
 class CustomerState(AgentState):
@@ -58,18 +61,32 @@ ROUTE_PROMPT = (
 )
 
 
+def _customer_id_for_phone(phone: str) -> int | None:
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("select id from customers where phone = %s", (phone,))
+        row = cur.fetchone()
+    return row[0] if row else None
+
+
 def identify(state: DeskState, runtime) -> Command:
     customer_id = state.get("customer_id")
+    phone = state.get("phone")
+    phone_from_message = False
+    if customer_id is None and not phone:
+        last = state["messages"][-1] if state.get("messages") else None
+        text = (getattr(last, "text", "") or "").strip()
+        if PHONE_RE.match(text):
+            phone = text
+            phone_from_message = True
     if customer_id is None:
         context = getattr(runtime, "context", None)
         customer_id = getattr(context, "customer_id", None) if context is not None else None
-    if customer_id is None and state.get("phone"):
-        with connect() as conn, conn.cursor() as cur:
-            cur.execute("select id from customers where phone = %s", (state["phone"],))
-            row = cur.fetchone()
-        customer_id = row[0] if row else None
+    if customer_id is None and phone:
+        customer_id = _customer_id_for_phone(phone)
+        if customer_id is None:
+            return Command(goto="refuse", update={"refusal": UNKNOWN_CUSTOMER})
     if customer_id is None:
-        return Command(goto="refuse", update={"refusal": UNKNOWN_CUSTOMER})
+        return Command(goto="refuse", update={"refusal": ASK_PHONE})
     with connect() as conn, conn.cursor() as cur:
         cur.execute(
             "select name, area, plan, monthly_fee from customers where id = %s",
@@ -79,17 +96,19 @@ def identify(state: DeskState, runtime) -> Command:
     if row is None:
         return Command(goto="refuse", update={"refusal": UNKNOWN_CUSTOMER})
     name, area, plan, monthly_fee = row
-    return Command(
-        goto="triage",
-        update={
-            "customer_id": customer_id,
-            "name": name,
-            "area": area,
-            "plan": plan,
-            "monthly_fee": monthly_fee,
-            "refusal": None,
-        },
-    )
+    update = {
+        "customer_id": customer_id,
+        "phone": phone,
+        "name": name,
+        "area": area,
+        "plan": plan,
+        "monthly_fee": monthly_fee,
+        "refusal": None,
+    }
+    if phone_from_message:
+        update["refusal"] = f"Thanks, {name}. How can I help with your internet service?"
+        return Command(goto="refuse", update=update)
+    return Command(goto="triage", update=update)
 
 
 def triage(state: DeskState, runtime) -> Command:
