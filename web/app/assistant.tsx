@@ -50,6 +50,11 @@ export function Assistant({ phone }: { phone: string }) {
   return (
     <AssistantRuntimeProvider runtime={runtime}>
       <div className="flex h-dvh flex-col">
+        {stream.error ? (
+          <p className="text-destructive mx-auto mt-4 w-full max-w-2xl rounded-md border p-3 text-sm">
+            Something went wrong while talking to the desk. Try sending again.
+          </p>
+        ) : null}
         {stream.interrupt ? (
           <CreditApproval
             value={stream.interrupt.value}

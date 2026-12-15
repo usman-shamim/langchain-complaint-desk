@@ -13,4 +13,8 @@ def get_model() -> BaseChatModel:
     spec = os.environ.get("MODEL")
     if not spec:
         raise SystemExit("MODEL is not set. Add it to .env (see .env.example).")
-    return init_chat_model(spec, timeout=30, max_retries=2)
+    extra = {}
+    if spec.startswith("groq:") and "gpt-oss" in spec:
+        # Groq's gpt-oss models emit Harmony reasoning blocks that break tool calls unless parsed.
+        extra["reasoning_format"] = "parsed"
+    return init_chat_model(spec, timeout=30, max_retries=2, **extra)

@@ -31,14 +31,30 @@ def _active_outage(area: str):
         return cur.fetchone()
 
 
-def build_prompt(customer_id: int | None, facts: list[str] | None = None) -> str:
+def build_prompt(
+    customer_id: int | None,
+    facts: list[str] | None = None,
+    tool_names: set[str] | None = None,
+) -> str:
+    tool_names = tool_names or set()
     lines = [
         "You are the Sukoon Fiber complaint desk. Help the customer with their internet service.",
         "Use only facts from this prompt and your tools. Never invent ticket numbers, statuses, ETAs or amounts.",
-        "Your final reply has fields message, ticket_id (set when a ticket was opened or found), "
-        "is_new (True only if this turn created it) and outage_eta (copied from the outages table).",
         "Credits need staff approval and can never exceed one month's fee.",
     ]
+    if "open_ticket" in tool_names:
+        lines.append(
+            "When the customer reports a fault (no internet or slow speed), call "
+            "open_ticket(category, summary) before replying and include the ticket number it returns. "
+            "category must be exactly one of: no_internet, slow_speed, billing, other."
+        )
+    if "get_ticket_status" in tool_names:
+        lines.append("When the customer asks about one specific ticket, call get_ticket_status(ticket_id).")
+    if "issue_credit" in tool_names:
+        lines.append(
+            "When the customer asks for a bill credit, call issue_credit(ticket_id, amount) "
+            "on one of their tickets; never promise an amount above one month's fee."
+        )
     if customer_id is not None:
         row = _customer(customer_id)
         if row is not None:
@@ -76,4 +92,5 @@ def desk_prompt(request) -> str:
     customer_id = state.get("customer_id")
     if customer_id is None:
         customer_id = current_customer(request.runtime)
-    return build_prompt(customer_id, state.get("facts"))
+    tool_names = {getattr(tool, "name", "") for tool in (request.tools or [])}
+    return build_prompt(customer_id, state.get("facts"), tool_names)
