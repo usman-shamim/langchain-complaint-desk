@@ -1,4 +1,4 @@
-FROM langchain/langgraph-api:3.13:3.11
+FROM langchain/langgraph-api:3.13
 
 
 
