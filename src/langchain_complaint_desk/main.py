@@ -1,5 +1,6 @@
 from langchain.agents import create_agent
 
+from .guardrails import pii_middleware, refuse_off_topic
 from .model import get_model
 from .prompts import desk_prompt
 from .tools import DeskReply, check_outage, get_ticket_status, open_ticket
@@ -9,7 +10,7 @@ def build_agent(checkpointer=None):
     return create_agent(
         get_model(),
         tools=[check_outage, get_ticket_status, open_ticket],
-        middleware=[desk_prompt],
+        middleware=[desk_prompt, refuse_off_topic, *pii_middleware()],
         response_format=DeskReply,
         checkpointer=checkpointer,
     )
