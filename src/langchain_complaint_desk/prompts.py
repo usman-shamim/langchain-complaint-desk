@@ -31,7 +31,7 @@ def _active_outage(area: str):
         return cur.fetchone()
 
 
-def build_prompt(customer_id: int | None) -> str:
+def build_prompt(customer_id: int | None, facts: list[str] | None = None) -> str:
     lines = [
         "You are the Sukoon Fiber complaint desk. Help the customer with their internet service.",
         "Use only facts from this prompt and your tools. Never invent ticket numbers, statuses, ETAs or amounts.",
@@ -55,6 +55,9 @@ def build_prompt(customer_id: int | None) -> str:
             else:
                 lines.append(f"No active outage in {area}.")
 
+    for fact in facts or []:
+        lines.append(f"Known fact: {fact}")
+
     current = context.now()
     lines.append(f"Current time: {current:%Y-%m-%d %H:%M} ({current.tzname()}).")
     lines.append(f"Technicians visit from {VISIT_START} am to {VISIT_END - 12} pm.")
@@ -73,4 +76,4 @@ def desk_prompt(request) -> str:
     customer_id = state.get("customer_id")
     if customer_id is None:
         customer_id = current_customer(request.runtime)
-    return build_prompt(customer_id)
+    return build_prompt(customer_id, state.get("facts"))
