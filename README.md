@@ -1,13 +1,16 @@
 # langchain-complaint-desk
 
-LangChain project scaffolded with `uv`, using an OpenAI chat model (`ChatOpenAI`).
+Sukoon Fiber complaint desk: a LangChain/LangGraph agent over Neon Postgres.
 
 ## Setup
 
 ```sh
 uv sync
-cp .env.example .env   # then put your real OPENAI_API_KEY in .env
+cp .env.example .env   # fill in GROQ_API_KEY and DATABASE_URL
 ```
+
+Required in `.env`: `DATABASE_URL` (Neon direct connection string), `GROQ_API_KEY`, `MODEL`.
+Optional: `LANGSMITH_API_KEY`, `LANGSMITH_TRACING=true`.
 
 ## Run
 
@@ -15,12 +18,7 @@ cp .env.example .env   # then put your real OPENAI_API_KEY in .env
 uv run langchain-complaint-desk
 ```
 
-Or from Python:
+## Notes
 
-```python
-from langchain_complaint_desk.main import get_model
-
-get_model().invoke("Hello!")
-```
-
-Set `OPENAI_MODEL` in `.env` to use a different model (default: `gpt-4.1-mini`).
+- Model provider: Groq (`MODEL=groq:openai/gpt-oss-120b`), chosen instead of the guide's OpenAI model. `init_chat_model` reads `MODEL` from `.env`; no model name lives in code.
+- Step 3 (Neon `dev` branch): skipped; work runs against the `production` branch. Branch isolation was not demonstrated.
