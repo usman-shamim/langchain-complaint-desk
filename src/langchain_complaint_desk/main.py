@@ -1,20 +1,23 @@
 from langchain.agents import create_agent
 
 from .model import get_model
-
-SYSTEM_PROMPT = (
-    "You are the Sukoon Fiber complaint desk. "
-    "Help customers with their internet service."
-)
+from .prompts import desk_prompt
+from .tools import DeskReply, check_outage, get_ticket_status, open_ticket
 
 
 def build_agent():
-    return create_agent(get_model(), system_prompt=SYSTEM_PROMPT)
+    return create_agent(
+        get_model(),
+        tools=[check_outage, get_ticket_status, open_ticket],
+        middleware=[desk_prompt],
+        response_format=DeskReply,
+    )
 
 
 def main() -> None:
     result = build_agent().invoke({"messages": [{"role": "user", "content": "Who are you?"}]})
-    print(result["messages"][-1].text)
+    reply = result.get("structured_response") or result["messages"][-1].text
+    print(reply)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,18 @@
+import psycopg
 from langchain.tools import ToolRuntime, tool
+from pydantic import BaseModel
 
 from .context import current_customer
 from .db import connect
+
+CATEGORIES = ("no_internet", "slow_speed", "billing", "other")
+
+
+class DeskReply(BaseModel):
+    message: str
+    ticket_id: int | None = None
+    is_new: bool = False
+    outage_eta: str | None = None
 
 
 @tool
@@ -54,3 +65,66 @@ def get_ticket_status(ticket_id: int, runtime: ToolRuntime) -> str:
     tid, status, category, summary, kind, note, at = row
     latest = f"{kind} ({note}) at {at.isoformat()}" if kind else "no events yet"
     return f"Ticket {tid} [{category}] status: {status}. {summary} Latest event: {latest}."
+
+
+@tool
+def open_ticket(category: str, summary: str, runtime: ToolRuntime) -> str:
+    """Open a ticket for the current customer, or return their existing unresolved ticket in that category."""
+    customer_id = current_customer(runtime)
+    if customer_id is None:
+        return "I can't open a ticket without a signed-in customer."
+    if category not in CATEGORIES:
+        return f"Unknown category {category!r}. Use one of: {', '.join(CATEGORIES)}."
+    try:
+        with connect() as conn, conn.cursor() as cur:
+            cur.execute("select area from customers where id = %s", (customer_id,))
+            area = cur.fetchone()[0]
+            cur.execute(
+                """
+                select id, eta
+                from outages
+                where area = %s and status = 'active'
+                order by started_at desc
+                limit 1
+                """,
+                (area,),
+            )
+            outage = cur.fetchone()
+            outage_id, eta = outage if outage else (None, None)
+            cur.execute(
+                """
+                insert into tickets (customer_id, category, summary, outage_id)
+                values (%s, %s, %s, %s)
+                returning id
+                """,
+                (customer_id, category, summary, outage_id),
+            )
+            ticket_id = cur.fetchone()[0]
+            cur.execute(
+                "insert into ticket_events (ticket_id, kind, note) values (%s, 'opened', 'Opened by chat.')",
+                (ticket_id,),
+            )
+            if outage_id is not None:
+                cur.execute(
+                    "insert into ticket_events (ticket_id, kind, note) values (%s, 'linked_outage', %s)",
+                    (ticket_id, f"Linked to outage {outage_id}."),
+                )
+    except psycopg.errors.UniqueViolation:
+        with connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                select id from tickets
+                where customer_id = %s and category = %s and status <> 'resolved'
+                order by id
+                limit 1
+                """,
+                (customer_id, category),
+            )
+            row = cur.fetchone()
+        if row is None:
+            return "A ticket already exists but could not be read. Please try again."
+        return f"Ticket {row[0]} already exists for this issue. No new ticket opened."
+    if outage_id is not None:
+        eta_text = eta.isoformat() if eta else "not given yet"
+        return f"Opened ticket {ticket_id} linked to outage {outage_id}, ETA {eta_text}."
+    return f"Opened ticket {ticket_id}."

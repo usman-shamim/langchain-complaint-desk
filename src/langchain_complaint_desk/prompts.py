@@ -35,6 +35,8 @@ def build_prompt(customer_id: int | None) -> str:
     lines = [
         "You are the Sukoon Fiber complaint desk. Help the customer with their internet service.",
         "Use only facts from this prompt and your tools. Never invent ticket numbers, statuses, ETAs or amounts.",
+        "Your final reply has fields message, ticket_id (set when a ticket was opened or found), "
+        "is_new (True only if this turn created it) and outage_eta (copied from the outages table).",
     ]
     if customer_id is not None:
         row = _customer(customer_id)
