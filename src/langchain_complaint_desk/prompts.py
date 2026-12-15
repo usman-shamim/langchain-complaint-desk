@@ -41,6 +41,7 @@ def build_prompt(
         "You are the Sukoon Fiber complaint desk. Help the customer with their internet service.",
         "Use only facts from this prompt and your tools. Never invent ticket numbers, statuses, ETAs or amounts.",
         "Credits need staff approval and can never exceed one month's fee.",
+        "If a tool reports the system is busy, apologise and ask the customer to try again in a minute; do not retry the same tool repeatedly.",
     ]
     if "open_ticket" in tool_names:
         lines.append(
@@ -53,7 +54,8 @@ def build_prompt(
     if "issue_credit" in tool_names:
         lines.append(
             "When the customer asks for a bill credit, call issue_credit(ticket_id, amount) "
-            "on one of their tickets; never promise an amount above one month's fee."
+            "on one of their tickets; never promise an amount above one month's fee. "
+            "If a credit request is rejected, tell the customer a person will review the request."
         )
     if customer_id is not None:
         row = _customer(customer_id)
@@ -70,6 +72,25 @@ def build_prompt(
                 )
             else:
                 lines.append(f"No active outage in {area}.")
+            with connect() as conn, conn.cursor() as cur:
+                cur.execute(
+                    """
+                    select id, category, status, summary
+                    from tickets
+                    where customer_id = %s and status <> 'resolved'
+                    order by id
+                    """,
+                    (customer_id,),
+                )
+                tickets = cur.fetchall()
+            if tickets:
+                listed = "; ".join(
+                    f"{tid} [{cat}] {status}: {summary}"
+                    for tid, cat, status, summary in tickets
+                )
+                lines.append(f"Customer unresolved tickets: {listed}.")
+            else:
+                lines.append("Customer has no unresolved tickets.")
 
     for fact in facts or []:
         lines.append(f"Known fact: {fact}")

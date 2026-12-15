@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage, ToolMessage
 
 REFUSAL = "I can only help with your Sukoon Fiber internet service."
 TOOL_ERROR_REPLY = "Our system is busy, please try again in a minute."
+LIMIT_REPLY = "Sorry, I couldn't finish that request. Please try again in a minute."
 
 OFF_TOPIC_WORDS = (
     "cricket",
@@ -83,6 +84,14 @@ def handle_tool_errors(request, handler):
         )
 
 
+class DeskCallLimit(ModelCallLimitMiddleware):
+    def before_model(self, state, runtime):
+        result = super().before_model(state, runtime)
+        if isinstance(result, dict) and result.get("jump_to") == "end":
+            return {**result, "messages": [AIMessage(content=LIMIT_REPLY)]}
+        return result
+
+
 def model_call_limit():
     # One desk turn needs model -> tool -> model, plus one retry; this stops runaway loops.
-    return ModelCallLimitMiddleware(run_limit=3, exit_behavior="end")
+    return DeskCallLimit(run_limit=3, exit_behavior="end")
