@@ -1,5 +1,6 @@
-from langchain.tools import tool
+from langchain.tools import ToolRuntime, tool
 
+from .context import current_customer
 from .db import connect
 
 
@@ -26,8 +27,11 @@ def check_outage(area: str) -> str:
 
 
 @tool
-def get_ticket_status(ticket_id: int) -> str:
+def get_ticket_status(ticket_id: int, runtime: ToolRuntime) -> str:
     """Return the status, category, summary and latest event for one ticket."""
+    customer_id = current_customer(runtime)
+    if customer_id is None:
+        return "I can't find that ticket on your account."
     with connect() as conn, conn.cursor() as cur:
         cur.execute(
             """
@@ -40,9 +44,9 @@ def get_ticket_status(ticket_id: int) -> str:
                 order by at desc, id desc
                 limit 1
             ) e on true
-            where t.id = %s
+            where t.id = %s and t.customer_id = %s
             """,
-            (ticket_id,),
+            (ticket_id, customer_id),
         )
         row = cur.fetchone()
     if row is None:
