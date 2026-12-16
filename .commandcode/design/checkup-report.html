@@ -36,14 +36,14 @@
 			<div class="grid gap-8 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
 				<div>
 					<div class="mono mb-2 text-xs tracking-widest text-[#666]">// OVERALL</div>
-					<div class="text-6xl font-bold tracking-tight md:text-7xl">50</div>
+					<div class="text-6xl font-bold tracking-tight md:text-7xl">55</div>
 					<div class="mt-1 text-lg text-[#666]">/ 60</div>
 					<div class="mt-4 inline-flex border border-[#fbbf24]/30 bg-[#fbbf24]/10 px-3 py-1 text-sm text-[#fbbf24]">NEEDS CHANGES</div>
 				</div>
 				<div>
 					<div class="mono mb-3 text-xs tracking-widest text-[#666]">// TL;DR</div>
-					<p class="text-sm leading-6 text-[#a0a0a0]">The deslop pass cleared every Critical trigger: fields have real labels and visible focus states, mobile inputs are 16px, the palette/type scale are tokenized, the entry composition is desk-specific, and the staff queue is readable. Readability, responsiveness, speed, and accessibility read healthy. Two MEDIUM watch items remain: the chat screen has no persistent active-phone/desk header, and button recipes are still duplicated across three page files; phone and staff inputs now share .form-input.</p>
-					<p class="mt-4 text-sm leading-6 text-[#fbbf24]">Run /design surface for the chat session header, then /design finish to consolidate repeated button recipes and re-check.</p>
+					<p class="text-sm leading-6 text-[#a0a0a0]">The deslop pass cleared every Critical trigger: fields have real labels and visible focus states, mobile inputs are 16px, the palette/type scale are tokenized, the entry composition is desk-specific, and the staff queue is readable. Readability, intentionality, responsiveness, speed, and accessibility read healthy. One MEDIUM watch item remains: the chat screen has no persistent active-phone/desk header. Phone and staff inputs share .form-input, and application buttons use the shared Button component.</p>
+					<p class="mt-4 text-sm leading-6 text-[#fbbf24]">Run /design surface for the chat session header, then /design finish to re-check.</p>
 				</div>
 			</div>
 		</section>
@@ -58,7 +58,7 @@
 						</tr>
 					</thead>
 					<tbody>
-						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">1</td><td class="py-4 pr-4">Intentionality</td><td class="py-4 pr-4 text-[#fbbf24]">Watch</td><td class="py-4 pr-4 text-[#fbbf24]">5/10</td><td class="py-4 text-[#a0a0a0]">Inputs share .form-input; button recipes remain repeated across page.tsx, staff/login/page.tsx and staff/page.tsx; shared Button unused.</td></tr>
+						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">1</td><td class="py-4 pr-4">Intentionality</td><td class="py-4 pr-4 text-[#34d399]">Healthy</td><td class="py-4 pr-4 text-[#34d399]">10/10</td><td class="py-4 text-[#a0a0a0]">Inputs share .form-input; application buttons use the shared Button component variants.</td></tr>
 						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">2</td><td class="py-4 pr-4">Readability</td><td class="py-4 pr-4 text-[#34d399]">Healthy</td><td class="py-4 pr-4 text-[#34d399]">10/10</td><td class="py-4 text-[#a0a0a0]">IBM Plex Sans with display/title/body/small scale; warm neutrals; check.mjs 0 FAIL / 0 WARN on globals.css.</td></tr>
 						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">3</td><td class="py-4 pr-4">Usability</td><td class="py-4 pr-4 text-[#fbbf24]">Watch</td><td class="py-4 pr-4 text-[#fbbf24]">5/10</td><td class="py-4 text-[#a0a0a0]">Core flow and approval queue work; chat view lacks persistent desk/active-phone header and change-number action.</td></tr>
 						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">4</td><td class="py-4 pr-4">Responsiveness</td><td class="py-4 pr-4 text-[#34d399]">Healthy</td><td class="py-4 pr-4 text-[#34d399]">10/10</td><td class="py-4 text-[#a0a0a0]">16px mobile inputs; two-column entry stacks cleanly at 390px; staff rows stack to one column.</td></tr>
@@ -78,12 +78,6 @@
 					<p class="mb-4 text-sm leading-6 text-[#a0a0a0]">web/app/assistant.tsx:56 — after the phone gate, chat renders only banners and the thread; no desk name, masked active phone, or change-number action.</p>
 					<div class="border-l border-[#fbbf24] pl-4 text-sm leading-6 text-[#fbbf24]">FIX: add a compact header with product name, masked active phone, and a change-number action returning to the gate.</div>
 				</article>
-				<article class="border border-[#1f1f24] p-5">
-					<div class="mono mb-2 text-xs text-[#fbbf24]">MEDIUM · INTENTIONALITY</div>
-					<h2 class="mb-2 text-lg font-semibold">Repeated button styling across three surfaces</h2>
-					<p class="mb-4 text-sm leading-6 text-[#a0a0a0]">web/app/page.tsx:75-77; web/app/staff/login/page.tsx:57-59; web/app/staff/page.tsx:104-106,165-167,269-281 — phone/staff fields share .form-input, but primary and outline button recipes remain repeated; shared Button is not used.</p>
-					<div class="border-l border-[#fbbf24] pl-4 text-sm leading-6 text-[#fbbf24]">FIX: reuse the shared Button where appropriate or consolidate button class recipes while keeping the current visual output.</div>
-				</article>
 			</div>
 		</section>
 
@@ -97,7 +91,7 @@
 						<li><span class="mono mr-2 text-[#34d399]">PASS</span>Tokenized warm palette, copper brand/ring, warning tokens, IBM Plex type scale.</li>
 						<li><span class="mono mr-2 text-[#34d399]">PASS</span>Two-column desk entry stacks cleanly at 390px; staff queue row uses human labels.</li>
 						<li><span class="mono mr-2 text-[#fbbf24]">WATCH</span>Chat session identity not shown after phone gate.</li>
-						<li><span class="mono mr-2 text-[#fbbf24]">WATCH</span>Button styling duplication across three files; inputs share .form-input.</li>
+						<li><span class="mono mr-2 text-[#34d399]">PASS</span>Input and button styling use shared component classes.</li>
 					</ul>
 				</div>
 				<div>

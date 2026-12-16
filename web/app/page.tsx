@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
+
 import { Assistant } from "./assistant";
 
 export default function Home() {
   const [phone, setPhone] = useState("");
+  const [phoneError, setPhoneError] = useState(false);
   const [submitted, setSubmitted] = useState<string | null>(null);
 
   if (submitted) return <Assistant phone={submitted} />;
@@ -42,7 +45,13 @@ export default function Home() {
             className="flex w-full max-w-sm flex-col gap-5"
             onSubmit={(event) => {
               event.preventDefault();
-              if (phone.trim()) setSubmitted(phone.trim());
+              const normalizedPhone = phone.trim();
+              if (!normalizedPhone) {
+                setPhoneError(true);
+                return;
+              }
+              setPhoneError(false);
+              setSubmitted(normalizedPhone);
             }}
           >
             <div>
@@ -59,25 +68,35 @@ export default function Home() {
               <input
                 id="phone"
                 name="phone"
+                required
                 autoComplete="tel"
                 inputMode="tel"
                 value={phone}
-                onChange={(event) => setPhone(event.target.value)}
+                onInvalid={() => setPhoneError(true)}
+                onChange={(event) => {
+                  setPhone(event.target.value);
+                  if (event.target.value.trim()) setPhoneError(false);
+                }}
                 placeholder="0300-0000102"
-                aria-describedby="phone-hint"
+                aria-invalid={phoneError}
+                aria-describedby={
+                  phoneError ? "phone-error phone-hint" : "phone-hint"
+                }
                 className="form-input"
               />
+              {phoneError ? (
+                <p id="phone-error" role="alert" className="text-small text-destructive">
+                  Enter your registered phone number to continue.
+                </p>
+              ) : null}
               <p id="phone-hint" className="text-small text-muted-foreground">
                 Include the dashes as shown on your bill.
               </p>
             </div>
 
-            <button
-              type="submit"
-              className="w-full rounded-md bg-primary px-3 py-2 text-body font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
+            <Button type="submit" size="lg" className="w-full text-body">
               Start chat
-            </button>
+            </Button>
           </form>
         </section>
       </div>

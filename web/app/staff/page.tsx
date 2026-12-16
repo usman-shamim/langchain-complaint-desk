@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { Button } from "@/components/ui/button";
 import { getDeskUser, isStaff } from "@/lib/auth/server";
 import { getRecentComplaints, type ComplaintRow } from "@/lib/db";
 import { graphClient } from "@/lib/graph-client";
@@ -101,12 +102,9 @@ async function StaffContent() {
           </p>
           <div className="flex items-center gap-4 pt-2 text-small">
             <form action={signOutStaff}>
-              <button
-                type="submit"
-                className="rounded-md border border-input bg-background px-3 py-1.5 font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
+              <Button type="submit" variant="outline" size="sm">
                 Sign out
-              </button>
+              </Button>
             </form>
             <Link href="/" className="underline underline-offset-4 hover:text-foreground">
               Open the complaint desk
@@ -162,12 +160,9 @@ async function StaffContent() {
                 <span className="text-foreground">{user.email ?? user.name}</span>
               </span>
               <form action={signOutStaff}>
-                <button
-                  type="submit"
-                  className="rounded-md border border-input bg-background px-3 py-1.5 font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                >
+                <Button type="submit" variant="outline" size="sm">
                   Sign out
-                </button>
+                </Button>
               </form>
             </div>
           </div>
@@ -266,22 +261,23 @@ async function StaffContent() {
 
                   <form action={decideApproval} className="flex flex-wrap gap-2">
                     <input type="hidden" name="threadId" value={item.threadId} />
-                    <button
+                    <Button
                       type="submit"
                       name="decision"
                       value="approve"
-                      className="rounded-md bg-primary px-3 py-1.5 text-small font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      size="sm"
                     >
                       Approve credit
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="submit"
                       name="decision"
                       value="reject"
-                      className="rounded-md border border-input bg-background px-3 py-1.5 text-small font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      variant="outline"
+                      size="sm"
                     >
                       Reject request
-                    </button>
+                    </Button>
                   </form>
                 </li>
               ))}

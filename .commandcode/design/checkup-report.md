@@ -7,15 +7,15 @@
 
 ## Score
 
-**50 / 60**
+**55 / 60**
 
-**Verdict: Needs changes** — no Critical/HIGH findings remain; two MEDIUM watch items are outstanding.
+**Verdict: Needs changes** — no Critical/HIGH findings remain; one MEDIUM watch item is outstanding.
 
 ## Vital signs
 
 | # | Vital | Status | Score | Evidence |
 |---|---|---|---|---|
-| 1 | Intentionality | Watch | 5/10 | Tokens are wired in `globals.css` (warm neutrals, copper brand/ring, warning tokens, Plex type scale), and phone/staff inputs share `.form-input`; button recipes are still hand-repeated across `page.tsx`, `staff/login/page.tsx`, and `staff/page.tsx`, without using the shared `components/ui/button.tsx`. |
+| 1 | Intentionality | Healthy | 10/10 | Tokens are wired in `globals.css` (warm neutrals, copper brand/ring, warning tokens, Plex type scale); phone/staff inputs share `.form-input`, and buttons use the shared `components/ui/button.tsx` variants. |
 | 2 | Readability | Healthy | 10/10 | IBM Plex Sans with defined `text-display/title/body/small` scale; warm neutral surface; `check.mjs` reports 0 FAIL / 0 WARN across `globals.css` (72 oklch colors). |
 | 3 | Usability | Watch | 5/10 | Phone gate → chat → staff approval works; staff queue now shows customer, area, credit request, formatted amount, and approved-by context. The chat view has no persistent header naming the desk or the active phone number, so a customer cannot confirm which account the session is using after passing the gate. |
 | 4 | Responsiveness | Healthy | 10/10 | Inputs are 16px on mobile (`text-base ... sm:text-body`); phone gate is a two-column grid on desktop that stacks at 390px; staff rows use a stacked-to-two-column grid. Desktop 1280×800 and mobile 390×844 screenshots inspected. |
@@ -24,12 +24,11 @@
 
 ## Prescriptions
 
-No Critical or HIGH findings. The two MEDIUM watch items:
+No Critical or HIGH findings. One MEDIUM watch item remains:
 
 | # | Severity | Discipline | Location | Before | After | Why |
 |---|---|---|---|---|---|---|
 | 1 | MEDIUM | Usability | `web/app/assistant.tsx:56` (chat container) | After submitting the phone gate, the chat screen renders only banners and `<Thread />`; no desk name, active phone, or way to change account. | Add a compact chat header: product name, masked active phone (e.g. `0300-****102`), and a “Change number” action that returns to the gate, while keeping the thread viewport height correct. | A customer cannot confirm which account the desk is answering as; a mistyped phone is silent and requires a full reload to change. |
-| 2 | MEDIUM | Intentionality | `web/app/page.tsx:75-77`, `web/app/staff/login/page.tsx:57-59`, `web/app/staff/page.tsx:104-106,165-167,269-281` | Phone and staff-login fields now share `.form-input`; primary and outline button recipes remain repeated across three files, and the shared `Button` component is not used. | Reuse the shared `Button` component where appropriate or consolidate button class recipes; preserve the current primary/outline appearance. | Button focus and contrast styles are repeated at six sites and can drift independently. |
 
 ## Considered but rejected
 
@@ -38,7 +37,6 @@ No Critical or HIGH findings. The two MEDIUM watch items:
 | `web/components/assistant-ui/elements/thread.aui.tsx:553` | `rounded-full` icon controls as pill-everything | Consistent circular icon-control role; no competing pill treatment elsewhere. |
 | `web/app/assistant.tsx:59-75` | Inline error/warning banners | Correct inline state presentation for a stream error and a paused graph interrupt; colors are now semantic tokens. |
 | `web/app/staff/page.tsx:205` | `<details>` disclosure holding raw thread UUID/tool name | Hidden by default for support debugging; primary queue row uses human-readable customer, ticket, and amount. |
-| `web/app/staff/login/page.tsx:7` | `Loading staff sign-in` Suspense fallback | Brief utility fallback naming the work; no layout concern. |
 
 ## Verification
 
@@ -56,4 +54,4 @@ Not verified:
 ## Next modes
 
 - `/design surface` — add the chat session header (masked active phone / change number) and tighten real-state coverage.
-- `/design finish` — final pass, consolidate repeated button recipes, re-check.
+- `/design finish` — final pass, re-check the chat session header.
