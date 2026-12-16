@@ -28,6 +28,7 @@ LANGSMITH_AGENT_ENVIRONMENT=local
 Create the `complaint-agent` agent once in LangSmith (Connect → Connect an existing agent, Agent ID `complaint-agent`) before traces can land; restart `langgraph dev` after editing `.env`.
 
 Required in `web/.env.local`:
+- `DATABASE_URL` — Neon Postgres URL for the staff console's recent-complaints table
 - `LANGSMITH_API_KEY` (server-side) — or leave absent locally
 - `NEON_AUTH_BASE_URL` — from `neon neon-auth status --branch production --project-id <id>`
 - `NEON_AUTH_COOKIE_SECRET` — at least 32 chars, e.g. `openssl rand -base64 32`
