@@ -65,7 +65,7 @@ export default function Home() {
                 onChange={(event) => setPhone(event.target.value)}
                 placeholder="0300-0000102"
                 aria-describedby="phone-hint"
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 sm:text-body"
+                className="form-input"
               />
               <p id="phone-hint" className="text-small text-muted-foreground">
                 Include the dashes as shown on your bill.

@@ -43,7 +43,7 @@ No Critical or HIGH findings. The two MEDIUM watch items:
 ## Verification
 
 Ran:
-- `node ".../design/scripts/check.mjs" /home/usman/Projects/langchain/langchain-complaint-desk/web` → 0 FAIL, 0 WARN across 1 file; 72 oklch colors, 0 hex; **26 `.tsx` component files were not read**, so their styles/contrast are not measured by the script.
+- `node ".../design/scripts/check.mjs" web` → 0 FAIL, 0 WARN across 1 file; 72 oklch colors, 0 hex; **26 `.tsx` component files were not read**, so their styles/contrast are not measured by the script.
 - Fetched rendered phone gate (`/`) and staff login (`/staff/login`) and authenticated `/staff` over HTTP: 200 responses; labels present; queue renders `Credit approvals`, `Pending queue`, `awaiting approval`.
 - Inspected desktop 1280×800 and mobile 390×844 screenshots of the phone gate: two-column composition on desktop, clean single-column stack at 390px, labeled phone field, warm copper brand accent.
 - Inspected current `globals.css`, `layout.tsx`, `page.tsx`, `assistant.tsx`, `staff/login/page.tsx`, `staff/page.tsx`, `thread.aui.tsx`.

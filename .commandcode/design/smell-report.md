@@ -65,7 +65,7 @@ Tell count: 3 (plus prompt-drift/scaffold identity as an additional finding). 10
 ## Verification
 
 Ran:
-- `node ".../design/scripts/check.mjs" /home/usman/Projects/langchain/langchain-complaint-desk/web` → **0 FAIL, 0 WARN across 1 file(s)**; 62 oklch colours; **26 component files (`.tsx`) were not read**, so their contrast/styles are not covered by this check.
+- `node ".../design/scripts/check.mjs" web` → **0 FAIL, 0 WARN across 1 file(s)**; 62 oklch colours; **26 component files (`.tsx`) were not read**, so their contrast/styles are not covered by this check.
 - Source inspection of all active app surfaces: `web/app/page.tsx`, `web/app/assistant.tsx`, `web/app/layout.tsx`, `web/app/staff/page.tsx`, `web/app/staff/login/page.tsx`, `web/app/globals.css`, shared `components/ui/button.tsx`, and generated `thread.aui.tsx`.
 - One desktop screenshot of the rendered phone gate at `1280x800` (Chromium headless): centered form, placeholder-only input, visible default focus state not present, no brand colour surface.
 

@@ -35,7 +35,7 @@ async function StaffLoginForm() {
               required
               autoComplete="email"
               placeholder="staff@example.com"
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 sm:text-body"
+              className="form-input"
             />
           </div>
 
@@ -50,7 +50,7 @@ async function StaffLoginForm() {
               required
               autoComplete="current-password"
               placeholder="Enter your password"
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 sm:text-body"
+              className="form-input"
             />
           </div>
 
