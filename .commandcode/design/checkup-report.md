@@ -15,7 +15,7 @@
 
 | # | Vital | Status | Score | Evidence |
 |---|---|---|---|---|
-| 1 | Intentionality | Watch | 5/10 | Tokens are wired in `globals.css` (warm neutrals, copper brand/ring, warning tokens, Plex type scale), but the input/button recipes are still hand-repeated as long utility strings across `page.tsx`, `staff/login/page.tsx`, and `staff/page.tsx`; shared `components/ui/button.tsx` is not used by these surfaces. |
+| 1 | Intentionality | Watch | 5/10 | Tokens are wired in `globals.css` (warm neutrals, copper brand/ring, warning tokens, Plex type scale), and phone/staff inputs share `.form-input`; button recipes are still hand-repeated across `page.tsx`, `staff/login/page.tsx`, and `staff/page.tsx`, without using the shared `components/ui/button.tsx`. |
 | 2 | Readability | Healthy | 10/10 | IBM Plex Sans with defined `text-display/title/body/small` scale; warm neutral surface; `check.mjs` reports 0 FAIL / 0 WARN across `globals.css` (72 oklch colors). |
 | 3 | Usability | Watch | 5/10 | Phone gate → chat → staff approval works; staff queue now shows customer, area, credit request, formatted amount, and approved-by context. The chat view has no persistent header naming the desk or the active phone number, so a customer cannot confirm which account the session is using after passing the gate. |
 | 4 | Responsiveness | Healthy | 10/10 | Inputs are 16px on mobile (`text-base ... sm:text-body`); phone gate is a two-column grid on desktop that stacks at 390px; staff rows use a stacked-to-two-column grid. Desktop 1280×800 and mobile 390×844 screenshots inspected. |
@@ -29,7 +29,7 @@ No Critical or HIGH findings. The two MEDIUM watch items:
 | # | Severity | Discipline | Location | Before | After | Why |
 |---|---|---|---|---|---|---|
 | 1 | MEDIUM | Usability | `web/app/assistant.tsx:56` (chat container) | After submitting the phone gate, the chat screen renders only banners and `<Thread />`; no desk name, active phone, or way to change account. | Add a compact chat header: product name, masked active phone (e.g. `0300-****102`), and a “Change number” action that returns to the gate, while keeping the thread viewport height correct. | A customer cannot confirm which account the desk is answering as; a mistyped phone is silent and requires a full reload to change. |
-| 2 | MEDIUM | Intentionality | `web/app/page.tsx:68,77`, `web/app/staff/login/page.tsx:38,53,59`, `web/app/staff/page.tsx:81,134,240,248` | The same input recipe (`rounded-md border border-input bg-background ... focus-visible:ring-2 ...`) and primary/outline button recipe are copied across three files; the existing shared `Button` component is not used. | Extract shared `Field`/`TextInput` and button usage (or class constants tied to tokens) and reuse them across the three surfaces; keep existing visual result. | Focus/contrast fixes currently need repeating in 5–10 locations; drift is one edit away. |
+| 2 | MEDIUM | Intentionality | `web/app/page.tsx:75-77`, `web/app/staff/login/page.tsx:57-59`, `web/app/staff/page.tsx:104-106,165-167,269-281` | Phone and staff-login fields now share `.form-input`; primary and outline button recipes remain repeated across three files, and the shared `Button` component is not used. | Reuse the shared `Button` component where appropriate or consolidate button class recipes; preserve the current primary/outline appearance. | Button focus and contrast styles are repeated at six sites and can drift independently. |
 
 ## Considered but rejected
 
@@ -56,4 +56,4 @@ Not verified:
 ## Next modes
 
 - `/design surface` — add the chat session header (masked active phone / change number) and tighten real-state coverage.
-- `/design finish` — final pass, consolidate shared field/button recipes, re-check.
+- `/design finish` — final pass, consolidate repeated button recipes, re-check.
