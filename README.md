@@ -4,6 +4,24 @@ Sukoon Fiber complaint desk: a LangChain 1.6 + LangGraph 1.3 agent over Neon Pos
 
 Chat in, open or reuse exactly one ticket per fault, answer status straight from the database, and never issue a credit without an authenticated staff member approving it.
 
+## Demo access
+
+**Customer phones** (enter at the chat gate on http://localhost:3000):
+
+| Phone | Customer | Demo path |
+|---|---|---|
+| `0300-0000102` | Ayesha Siddiqui, Gulshan-e-Iqbal (active outage) | fault → new ticket linked to outage with ETA |
+| `0300-0000107` | Hamza Qureshi, G-11 (ticket 1003) | status; credit request → waits for staff approval |
+| `0300-0000101` | Ahmed Raza, Gulshan-e-Iqbal (ticket 1001) | existing open ticket → reuse, no duplicate |
+
+**Staff console** (http://localhost:3000/staff/login):
+
+- Email: `staff@complaintdesk.test`
+- Password: `DeskStaff-2026`
+- Role: `admin` (Neon Auth, production branch)
+
+Demo credentials are for local/demo data only; rotate or replace them before any public deployment.
+
 ## Setup
 
 ```sh
@@ -48,12 +66,7 @@ cd web
 pnpm dev                              # http://localhost:3000
 ```
 
-Enter a registered phone at the gate:
-
-| Phone | Customer | Demo path |
-|---|---|---|
-| `0300-0000102` | Ayesha Siddiqui, Gulshan-e-Iqbal (active outage) | fault → new ticket linked to outage, ETA |
-| `0300-0000107` | Hamza Qureshi, G-11 (ticket 1003) | status; credit request → waiting for staff approval |
+Enter a registered phone at the gate (see **Demo access** at the top for numbers and the staff login).
 
 ## Staff approval (RBAC with Neon Auth)
 
