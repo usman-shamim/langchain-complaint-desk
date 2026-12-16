@@ -1,0 +1,2 @@
+# Positive declaration that this repository intentionally has no CI.
+no_ci: true
