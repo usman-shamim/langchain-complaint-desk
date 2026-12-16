@@ -17,3 +17,6 @@ wheels/
 
 # Local scratch screenshot
 image.png
+
+# Local design reports and tooling state
+.commandcode/

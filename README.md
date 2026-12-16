@@ -4,6 +4,24 @@ Sukoon Fiber complaint desk: a LangChain 1.6 + LangGraph 1.3 agent over Neon Pos
 
 Chat in, open or reuse exactly one ticket per fault, answer status straight from the database, and never issue a credit without an authenticated staff member approving it.
 
+## Demo access
+
+**Customer phones** (enter at the chat gate on http://localhost:3000):
+
+| Phone | Customer | Demo path |
+|---|---|---|
+| `0300-0000102` | Ayesha Siddiqui, Gulshan-e-Iqbal (active outage) | fault → new ticket linked to outage with ETA |
+| `0300-0000107` | Hamza Qureshi, G-11 (ticket 1003) | status; credit request → waits for staff approval |
+| `0300-0000101` | Ahmed Raza, Gulshan-e-Iqbal (ticket 1001) | existing open ticket → reuse, no duplicate |
+
+**Staff console** (http://localhost:3000/staff/login):
+
+- Email: `staff@complaintdesk.test`
+- Password: `DeskStaff-2026`
+- Role: `admin` (Neon Auth, production branch)
+
+Demo credentials are for local/demo data only; rotate or replace them before any public deployment.
+
 ## Setup
 
 ```sh
@@ -28,6 +46,7 @@ LANGSMITH_AGENT_ENVIRONMENT=local
 Create the `complaint-agent` agent once in LangSmith (Connect → Connect an existing agent, Agent ID `complaint-agent`) before traces can land; restart `langgraph dev` after editing `.env`.
 
 Required in `web/.env.local`:
+- `DATABASE_URL` — Neon Postgres URL for the staff console's recent-complaints table
 - `LANGSMITH_API_KEY` (server-side) — or leave absent locally
 - `NEON_AUTH_BASE_URL` — from `neon neon-auth status --branch production --project-id <id>`
 - `NEON_AUTH_COOKIE_SECRET` — at least 32 chars, e.g. `openssl rand -base64 32`
@@ -47,12 +66,7 @@ cd web
 pnpm dev                              # http://localhost:3000
 ```
 
-Enter a registered phone at the gate:
-
-| Phone | Customer | Demo path |
-|---|---|---|
-| `0300-0000102` | Ayesha Siddiqui, Gulshan-e-Iqbal (active outage) | fault → new ticket linked to outage, ETA |
-| `0300-0000107` | Hamza Qureshi, G-11 (ticket 1003) | status; credit request → waiting for staff approval |
+Enter a registered phone at the gate (see **Demo access** at the top for numbers and the staff login).
 
 ## Staff approval (RBAC with Neon Auth)
 
@@ -62,7 +76,7 @@ Credit requests pause the graph (`HumanInTheLoopMiddleware`). Customers see only
    ```sh
    neon neon-auth user set-role <user-id> --roles admin --branch production --project-id <project-id>
    ```
-2. Open `/staff/login`, sign in, and approve/reject pending credits at `/staff`.
+2. Open `/staff/login`, sign in, and at `/staff` approve/reject pending credits or review the latest complaints from Postgres.
 3. The server action resumes the graph with `runs.wait(..., { command: { resume: ... }, config: { configurable: { approved_by: <staff email> } } })`; `credits.approved_by` records the staff email.
 4. The Next proxy (`web/app/api/[..._path]/route.ts`) returns `403 Staff approval required` for any customer request carrying a LangGraph `command`/resume. The graph server itself is still local/dev-auth; put your graph host behind auth for production.
 
@@ -87,6 +101,7 @@ The Python graph cannot run on Vercel; Vercel hosts the Next.js app only.
    - `LANGSMITH_API_KEY=<server-side key>`
    - `NEON_AUTH_BASE_URL=<production-branch auth URL>`
    - `NEON_AUTH_COOKIE_SECRET=<32+ char secret>`
+   - `DATABASE_URL=<Neon Postgres connection string>` (staff recent complaints)
 3. Trust the Vercel domain in Neon Auth:
    ```sh
    neon neon-auth domain add https://<your-app>.vercel.app --branch production --project-id <project-id>

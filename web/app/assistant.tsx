@@ -57,13 +57,20 @@ export function Assistant({ phone }: { phone: string }) {
     <AssistantRuntimeProvider runtime={runtime}>
       <div className="flex h-dvh flex-col">
         {stream.error ? (
-          <p className="text-destructive mx-auto mt-4 w-full max-w-2xl rounded-md border p-3 text-sm">
-            Something went wrong while talking to the desk. Try sending again.
+          <p
+            role="alert"
+            className="text-destructive mx-auto mt-4 w-full max-w-2xl rounded-md border border-destructive/40 bg-destructive/10 p-3 text-small"
+          >
+            The desk didn&apos;t answer. Check your connection and send again.
           </p>
         ) : null}
         {stream.interrupt ? (
-          <p className="mx-auto mt-4 w-full max-w-2xl rounded-md border border-amber-400/60 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
-            This request needs staff approval. Waiting for a staff member to review it.
+          <p
+            role="status"
+            className="mx-auto mt-4 w-full max-w-2xl rounded-md border border-warning-border bg-warning-surface p-3 text-small text-warning-foreground"
+          >
+            Credit request sent to staff. This conversation continues once a staff
+            member approves or rejects it.
           </p>
         ) : null}
         <div className="min-h-0 flex-1">
