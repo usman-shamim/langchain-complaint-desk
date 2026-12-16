@@ -63,7 +63,7 @@ Credit requests pause the graph (`HumanInTheLoopMiddleware`). Customers see only
    ```sh
    neon neon-auth user set-role <user-id> --roles admin --branch production --project-id <project-id>
    ```
-2. Open `/staff/login`, sign in, and approve/reject pending credits at `/staff`.
+2. Open `/staff/login`, sign in, and at `/staff` approve/reject pending credits or review the latest complaints from Postgres.
 3. The server action resumes the graph with `runs.wait(..., { command: { resume: ... }, config: { configurable: { approved_by: <staff email> } } })`; `credits.approved_by` records the staff email.
 4. The Next proxy (`web/app/api/[..._path]/route.ts`) returns `403 Staff approval required` for any customer request carrying a LangGraph `command`/resume. The graph server itself is still local/dev-auth; put your graph host behind auth for production.
 
@@ -88,6 +88,7 @@ The Python graph cannot run on Vercel; Vercel hosts the Next.js app only.
    - `LANGSMITH_API_KEY=<server-side key>`
    - `NEON_AUTH_BASE_URL=<production-branch auth URL>`
    - `NEON_AUTH_COOKIE_SECRET=<32+ char secret>`
+   - `DATABASE_URL=<Neon Postgres connection string>` (staff recent complaints)
 3. Trust the Vercel domain in Neon Auth:
    ```sh
    neon neon-auth domain add https://<your-app>.vercel.app --branch production --project-id <project-id>
