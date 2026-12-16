@@ -1,10 +1,27 @@
+import { Suspense } from "react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
 import { signInStaff } from "./actions";
 
-export default async function StaffLoginPage({
+export default function StaffLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string | string[] }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <main className="p-6 text-small text-muted-foreground">Loading staff sign-in</main>
+      }
+    >
+      <StaffLoginContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function StaffLoginContent({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string | string[] }>;
